@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>SISTEMA_V33_FINAL_CORE</title>
+    <style>
+        :root { --win-blue: #000080; --win-grey: #c0c0c0; }
+        body { background: #004040; margin: 0; font-family: 'Tahoma', sans-serif; overflow: hidden; }
+        
+        /* Desktop */
+        .desktop { height: 100vh; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .icon { text-align: center; cursor: pointer; color: white; width: 90px; text-shadow: 1px 1px #000; font-size: 11px; }
+        .icon-img { font-size: 40px; display: block; margin-bottom: 5px; }
+
+        /* Janelas */
+        .window { position: absolute; background: var(--win-grey); border: 2px solid; border-color: #fff #444 #444 #fff; display: none; box-shadow: 2px 2px 10px rgba(0,0,0,0.5); z-index: 10; }
+        .title-bar { background: linear-gradient(90deg, #000080, #1084d0); color: white; padding: 3px 6px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 14px; cursor: move; }
+        .close-btn { background: var(--win-grey); border: 1px solid #000; padding: 0 5px; cursor: pointer; font-size: 10px; }
+        .window-body { margin: 4px; padding: 10px; background: white; border: 2px inset #fff; overflow-y: auto; color: #000; }
+
+        /* Terminal CMD */
+        .term-body { background: #000 !important; color: #0f0 !important; font-family: 'Courier New', monospace; }
+        .term-in { background: transparent; border: none; color: #fff; outline: none; width: 80%; font-family: monospace; border-bottom: 1px solid #0f0; }
+
+        /* Fórum Estilizado - Estilo Rede Corporativa Antiga */
+        .forum-container { background: #fff; border: 1px solid #777; height: 350px; overflow-y: auto; }
+        .forum-thread { border-bottom: 2px solid var(--win-grey); padding: 15px; }
+        .forum-header-meta { font-size: 11px; color: #555; margin-bottom: 5px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .forum-user-id { font-weight: bold; color: #000080; text-transform: uppercase; }
+        .forum-text { font-size: 13px; color: #222; line-height: 1.5; }
+        .forum-tag-urgent { color: white; background: red; padding: 0 3px; font-weight: bold; font-size: 10px; }
+
+        /* Messenger */
+        #chat-content { height: 420px; background: #0a0a0a; color: #0f0; padding: 15px; font-family: 'Courier New', monospace; font-size: 12px; }
+        .chat-channel { background: #1a1a1a; color: #fff; padding: 8px; font-size: 11px; margin-top: 20px; border: 1px solid #333; border-left: 5px solid #ff0000; text-transform: uppercase; letter-spacing: 1px; }
+        .msg-box { padding: 10px 0; border-bottom: 1px solid #1a1a1a; line-height: 1.4; }
+        .msg-name { font-weight: bold; display: block; margin-bottom: 3px; }
+        .msg-text { padding-left: 10px; display: block; }
+        .barpha-fight { color: #ff4500; }
+        
+        .doc-text { font-family: 'Times New Roman', serif; line-height: 1.6; font-size: 15px; white-space: pre-wrap; padding: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="desktop">
+    <div class="icon" ondblclick="openApp('files')"><span class="icon-img">📁</span>Documentos</div>
+    <div class="icon" ondblclick="openApp('forum')"><span class="icon-img">🏛️</span>Rede_Admin</div>
+    <div class="icon" ondblclick="openApp('messenger')"><span class="icon-img">📟</span>Messenger</div>
+    <div class="icon" ondblclick="openApp('cmd')"><span class="icon-img">💻</span>Terminal</div>
+</div>
+
+<div class="window" id="win-files" style="left:20px; top:20px; width: 380px;">
+    <div class="title-bar" onmousedown="drag(this)"><span>Explorador de Arquivos v2.0</span><button class="close-btn" onclick="closeWin('files')">X</button></div>
+    <div class="window-body" id="file-container" style="height: 320px;">
+        <div class="file-list-item" style="cursor:pointer; padding:10px; border-bottom:1px solid #eee;" onclick="openDoc('Relatório: Eliminação de Chenol', 'LOG DE OPERAÇÃO - DATA: 10/01/2026\n\nChenol ainda caminha pela colônia com a confiança de um homem que acredita ter aliados. Ele não percebe que cada palavra que me dirige é um prego a mais no seu caixão. A amizade dele é um fardo, uma fraqueza que não permitirei que manche minha gestão.\n\nNo dia 10, o teatro acaba. A execução dele não será apenas uma morte, será uma mensagem enviada a todos os setores. A perfeição exige sacrifícios e eu não hesitarei em esmagar aquele que chamei de amigo para garantir que o medo mantenha a ordem absoluta. Ele será o exemplo de que ninguém está acima do sistema.')">📄 plano_chenol.txt</div>
+        
+        <div class="file-list-item" style="cursor:pointer; padding:10px; border-bottom:1px solid #eee;" onclick="openDoc('Protocolo de Acesso: Segurança Máxima', 'SISTEMA DE CRIPTOGRAFIA REVERSA\n\nCaso o terminal seja bloqueado, o acesso só será restaurado mediante a inserção da Chave de Ódio Pessoal. \n\nA senha é o nome do indivíduo que eu mais desprezo neste mundo. Aquele que representa tudo o que eu odeio e que desafia minha autoridade apenas por existir. Se você é um intruso e não conhece meu ódio, você nunca passará deste ponto.')">📄 seguranca.txt</div>
+        
+        <div class="file-list-item" style="cursor:pointer; padding:10px; border-bottom:1px solid #eee;" onclick="openDoc('Manifesto: A Utopia do Medo', 'As colônias vizinhas lideradas por Alpha e K estão fadadas ao colapso. Eles pregam a diplomacia e o livre comércio como se fossem a base da civilização. Tolos.\n\nA verdadeira utopia nasce do controle total. Uma população que teme o seu líder é uma população que não falha, que não questiona e que produz. Eu vou limpar esta colônia de toda a sujeira dissidente. Vou remover cada voz que ousa sussurrar contra mim até que o silêncio seja a única canção ouvida nestas ruas. O medo é a fundação da perfeição.')">📄 utopia.txt</div>
+    </div>
+</div>
+
+<div class="window" id="win-forum" style="left:380px; top:120px; width: 550px;">
+    <div class="title-bar" onmousedown="drag(this)"><span>Fórum Global - Rede de Administradores de Setor</span><button class="close-btn" onclick="closeWin('forum')">X</button></div>
+    <div class="window-body" style="padding: 0;">
+        <div class="forum-container">
+            <div class="forum-thread">
+                <div class="forum-header-meta">
+                    <span class="forum-user-id">Líder_Alpha [Setor Gelo]</span>
+                    <span>Postado em: 08/01/2026</span>
+                </div>
+                <div class="forum-text">
+                    Nossos sensores de longo alcance detectaram um aumento na radiação nos arredores da Colônia Central. Alguém sabe se houve teste de núcleo recentemente? O conselho exige respostas imediatas.
+                </div>
+            </div>
+            <div class="forum-thread">
+                <div class="forum-header-meta">
+                    <span class="forum-user-id">Líder_K [Setor Centro]</span>
+                    <span class="forum-tag-urgent">ALERTA</span>
+                </div>
+                <div class="forum-text">
+                    Relatando deserção em massa nas minas de carbono. Grupos de civis estão tentando cruzar as fronteiras para os setores neutros. Implementei protocolo de tiro ao alvo em caso de aproximação dos muros. Não permitam que as notícias sobre a escassez se espalhem.
+                </div>
+            </div>
+            <div class="forum-thread">
+                <div class="forum-header-meta">
+                    <span class="forum-user-id">Supervisor_Setor_7</span>
+                    <span>Criptografado</span>
+                </div>
+                <div class="forum-text">
+                    As comunicações com o Setor Leste foram cortadas. Suspeitamos de sabotagem interna. Se algum administrador estiver ouvindo, reforcem a vigilância sobre os arquivos de registro histórico. Parece que alguém está tentando reescrever a base de dados central.
+                </div>
+            </div>
+            <div class="forum-thread">
+                <div class="forum-header-meta">
+                    <span class="forum-user-id">Líder_Nova [Setor Floresta]</span>
+                    <span>Prioridade B-2</span>
+                </div>
+                <div class="forum-text">
+                    A produção de oxigênio sintético caiu 20%. Se não recebermos os filtros do carregamento comercial que deveria ter chegado ontem, teremos que selecionar quais áreas residenciais serão desligadas até o fim do mês.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="window" id="win-cmd" style="left:50px; top:380px; width: 480px;">
+    <div class="title-bar" onmousedown="drag(this)"><span>Terminal Admin - Autenticação</span><button class="close-btn" onclick="closeWin('cmd')">X</button></div>
+    <div class="window-body term-body" style="height: 150px; text-align: center; display: flex; flex-direction: column; justify-content: center;">
+        <div id="cmd-status" style="color:#ff0; margin-bottom: 10px;">[SISTEMA PROTEGIDO] INSIRA O NOME DO SEU MAIOR INIMIGO:</div>
+        <input type="password" id="cmd-pass" class="term-in" autofocus style="text-align: center;">
+        <div id="cmd-error" style="color:red; font-size: 11px; margin-top: 5px;"></div>
+    </div>
+</div>
+
+<div class="window" id="win-messenger" style="left:940px; top:50px; width: 400px;">
+    <div class="title-bar" onmousedown="drag(this)"><span>Messenger - Histórico Recuperado</span><button class="close-btn" onclick="closeWin('messenger')">X</button></div>
+    <div class="window-body" id="chat-content">
+        <div style="color: #555; text-align: center; margin-top: 100px;">SISTEMA DE MENSAGENS BLOQUEADO.<br>AUTENTIQUE-SE NO TERMINAL PARA RESTAURAR BACKUP.</div>
+    </div>
+</div>
+
+<div class="window" id="win-doc-viewer" style="left:420px; top:40px; width: 400px;">
+    <div class="title-bar" onmousedown="drag(this)"><span id="doc-title">Documento</span><button class="close-btn" onclick="closeWin('doc-viewer')">X</button></div>
+    <div class="window-body" id="doc-content" class="doc-text" style="height: 350px; overflow-y: auto;"></div>
+</div>
+
+<script>
+    function openApp(app) { document.getElementById('win-' + app).style.display = 'block'; }
+    function closeWin(id) { document.getElementById('win-' + id).style.display = 'none'; }
+    
+    function openDoc(titulo, conteudo) {
+        document.getElementById('win-doc-viewer').style.display = 'block';
+        document.getElementById('doc-title').innerText = titulo;
+        document.getElementById('doc-content').innerText = conteudo;
+    }
+
+    const cmdPass = document.getElementById('cmd-pass');
+    const chat = document.getElementById('chat-content');
+
+    cmdPass.addEventListener('keypress', function(e) {
+        if(e.key === 'Enter') {
+            let senha = this.value.toLowerCase().trim();
+            if (senha === "barpha") {
+                document.getElementById('cmd-status').innerHTML = "<span style='color:#0f0'>ACESSO TOTAL CONCEDIDO</span>";
+                this.style.display = "none";
+
+                const container = document.getElementById('file-container');
+                const novo = document.createElement('div');
+                novo.className = 'file-list-item';
+                novo.style = "cursor:pointer; padding:10px; border-bottom:1px solid #eee; font-weight:bold; color:red;";
+                novo.innerHTML = "📄 alvo_mercante.txt";
+                novo.onclick = () => openDoc('Ódio: O Mercante', 'Eu não suporto nem o pensamento de que ele respira o mesmo ar que eu. O Mercante é um verme, um parasita que se infiltra nos setores para semear a desordem e lucrar com a fraqueza alheia.\n\nEle acha que é esperto, que está acima das regras da colônia. Ele é uma mancha na minha visão de perfeição. Vou eliminá-lo. Não há estratégia nisso, apenas o desejo visceral de apagar a existência de algo tão desprezível. Antes que o sol se ponha, ele deixará de ser um problema.');
+                container.appendChild(novo);
+
+                chat.innerHTML = `
+                    <div class="chat-channel">CANAL: BARPHA (IRMÃO) - [STATUS: CONFLITO]</div>
+                    <div class="msg-box">
+                        <span class="msg-name" style="color:orange">BARPHA:</span>
+                        <span class="msg-text">Você é uma vergonha para o nosso nome. Sua colônia está desmoronando e você brinca de ser ditador. Você nunca terá o que é preciso. É um fracassado patético.</span>
+                    </div>
+                    <div class="msg-box barpha-fight" style="border-left: 2px solid #ff4500;">
+                        <span class="msg-name">LÍDER (Você):</span>
+                        <span class="msg-text">CALA A BOCA, BARPHA! VOCÊ NÃO SABE DE NADA! EU ESTOU CONSTRUINDO ALGO QUE VOCÊ NUNCA TERIA CAPACIDADE DE ENTENDER. VOCÊ É QUEM ME DÁ NOJO COM ESSA ARROGÂNCIA. EU VOU TE PROVAR QUE POSSO TE ESMAGAR JUNTO COM O RESTO! EU TE ODEIO!</span>
+                    </div>
+
+                    <div class="chat-channel">CANAL: [S̷Y̷S̷T̷E̷M̷] - [STATUS: SUPERIOR]</div>
+                    <div class="msg-box">
+                        <span class="msg-name" style="color:red; font-size: 14px;">[̷S̷Y̷S̷T̷E̷M̷]̷:</span>
+                        <span class="msg-text">OS PARÂMETROS DE ORDEM NÃO FORAM ATINGIDOS. SE A ORGANIZAÇÃO DA COLÔNIA NÃO FOR IMPECÁVEL ATÉ O DIA 10, VOCÊ SERÁ CONSIDERADO UMA UNIDADE DEFEITUOSA E DELETADO DO SISTEMA CENTRAL.</span>
+                    </div>
+                    <div class="msg-box" style="border-left: 2px solid #00f;">
+                        <span class="msg-name">LÍDER (Você):</span>
+                        <span class="msg-text">SENHOR, EU IMPLORO PELA SUA COMPREENSÃO. EU RESPEITO SUA VONTADE ACIMA DE TUDO NESTE MUNDO. TUDO SERÁ ORGANIZADO. EU ESTOU ELIMINANDO AS FALHAS AGORA MESMO. TUDO SERÁ PERFEITO PARA O SENHOR, EU JURO!</span>
+                    </div>
+                `;
+                chat.scrollTop = chat.scrollHeight;
+            } else {
+                document.getElementById('cmd-error').innerText = "SENHA INCORRETA. ACESSO NEGADO.";
+                this.value = "";
+            }
+        }
+    });
+
+    function drag(elm) {
+        let p1=0, p2=0, p3=0, p4=0;
+        elm.onmousedown = (e) => {
+            p3=e.clientX; p4=e.clientY;
+            document.onmousemove = (e) => {
+                p1=p3-e.clientX; p2=p4-e.clientY;
+                p3=e.clientX; p4=e.clientY;
+                elm.parentElement.style.top = (elm.parentElement.offsetTop - p2) + "px";
+                elm.parentElement.style.left = (elm.parentElement.offsetLeft - p1) + "px";
+            };
+            document.onmouseup = () => { document.onmousemove = null; };
+        };
+    }
+</script>
+
+</body>
+</html>
